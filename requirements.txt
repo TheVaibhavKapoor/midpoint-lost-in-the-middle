@@ -1,0 +1,5 @@
+numpy>=1.26
+h5py>=3.10
+tokenizers>=0.19
+matplotlib>=3.8
+pytest>=8
