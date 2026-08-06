@@ -1,0 +1,40 @@
+{
+ "gpt2_K50": {
+  "n_prompts": 280,
+  "acc": 0.5678571428571428,
+  "wrong_share_line0": 0.256198347107438,
+  "wrong_share_uniform": 0.02040816326530612,
+  "wrong_pick_line_hist_deciles": [
+   58,
+   15,
+   0,
+   8,
+   15,
+   1,
+   10,
+   1,
+   8,
+   5
+  ],
+  "wrong_pick_minus_gold_median": -15.0
+ },
+ "gpt2_K150": {
+  "n_prompts": 280,
+  "acc": 0.325,
+  "wrong_share_line0": 0.26455026455026454,
+  "wrong_share_uniform": 0.006711409395973154,
+  "wrong_pick_line_hist_deciles": [
+   61,
+   13,
+   16,
+   22,
+   21,
+   10,
+   22,
+   6,
+   9,
+   9
+  ],
+  "wrong_pick_minus_gold_median": -45.0
+ }
+}
