@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Vaibhav Kapoor" />
+  <title>Midpoint: Lost in the Middle in GPT-2 Key-Value Retrieval, and Two Inference-Time Fixes</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Midpoint: Lost in the Middle in GPT-2 Key-Value
+Retrieval, and Two Inference-Time Fixes</h1>
+<p class="author">Vaibhav Kapoor</p>
+<div class="abstract">
+<div class="abstract-title">Abstract</div>
+<p>Language models use the start and end of a long input better than its
+middle. Two inference-time fixes have been proposed: announcing the
+query before the data, and dividing attention by a measured positional
+bias. Both were shown on large instruction-tuned models. We test the
+effect and both fixes, with pre-registered hypotheses, on GPT-2 small,
+medium and large, in a key-value retrieval task where the gold line is
+moved through seven positions of a 50- or 150-line list (about 230 and
+630 tokens; 280 prompts per cell). <strong>H1 holds:</strong> at K = 150
+the first line beats the middle three by 78, 77 and 88 points. But the
+curve is mostly primacy, not a U: the first line is answered correctly
+in every prompt, the last line barely recovers, and the largest model is
+the least accurate (26% vs 33% and 38%). <strong>H2 fails:</strong>
+announcing the query first raised middle accuracy by 22 points for GPT-2
+medium (95% CI [14, 30]), but widened the gap by 11 points for GPT-2
+small and left GPT-2 large unchanged. <strong>H3 fails:</strong>
+dividing the answer token’s attention by its positional profile (α = 1,
+as pre-registered) drove every model to near chance, because that
+profile is near zero across the list. In exploratory analyses, about a
+quarter of GPT-2 small’s wrong answers copy the first line’s value (vs
+1–2% expected), so part of the perfect first slot is a default answer; a
+smoothed, floored calibration with a tuned strength avoids the collapse
+and gains 1.8–4.6 points overall on GPT-2 small, but little in the
+middle. The lesson for practitioners is to measure position bias on
+their own model before adopting a fix. We release the code (GPT-2 in
+plain numpy), every prompt’s scores, the attention profiles and a Colab
+notebook.</p>
+</div>
+</header>
+<h1 id="problem-statement">1. Problem statement</h1>
+<p>Language models use the start and the end of a long input better than
+its middle. Liu et al. [1] showed this “lost in the middle” U-curve on
+multi-document question answering and on synthetic key-value retrieval:
+accuracy is highest when the relevant item is first or last, and drops
+when it sits in between. Two inference-time fixes have been proposed.
+Liu et al. found that announcing the query <em>before</em> the data
+(“query-aware contextualization”) nearly solves key-value retrieval for
+decoder-only models. Hsieh et al. [2] found a matching U-shaped bias in
+attention itself, and removed it by subtracting a positional bias
+measured on a dummy document (“found in the middle”).</p>
+<p>Most of this evidence comes from instruction-tuned models with
+windows of 4K tokens or more. We ask whether the effect, and the two
+fixes, carry over to small base models at a few hundred tokens, where
+every quantity can be measured exactly:</p>
+<ul>
+<li><strong>Q1.</strong> Do GPT-2 small, medium and large lose
+information in the middle of a key-value list?</li>
+<li><strong>Q2.</strong> Does announcing the query first flatten the
+position curve?</li>
+<li><strong>Q3.</strong> Does calibrating the answer token’s attention
+for position recover the middle?</li>
+</ul>
+<h1 id="hypotheses-pre-registered">2. Hypotheses (pre-registered)</h1>
+<p>The task, models, conditions, metric, hypotheses and tests were
+written down before any run on the test or calibration seeds (<a
+href="PREREGISTRATION.md"><code>PREREGISTRATION.md</code></a>). The only
+earlier run was a timing pilot on a seed that was never used again; it
+printed nine top-1 hits on GPT-2 small that hinted at primacy, and that
+is disclosed in the pre-registration. All three hypotheses are at K =
+150 list lines; K = 50 is a secondary result.</p>
+<ul>
+<li><strong>H1 (lost in the middle exists).</strong> For every model,
+the best edge slot (first or last, chosen on the data) beats the mean of
+the three middle slots by at least 10 points of candidate accuracy, with
+a 95% bootstrap CI that excludes 0.</li>
+<li><strong>H2 (query first flattens the curve).</strong> For every
+model, the edge-minus-middle gap is smaller with the query announced
+first than in the base layout: the paired 95% CI of the change is below
+0.</li>
+<li><strong>H3 (calibration recovers the middle).</strong> Averaged over
+the three models, calibration raises middle-slot accuracy by at least 5
+points and lowers accuracy over all seven slots by no more than 2
+points.</li>
+</ul>
+<h1 id="related-work">3. Related work</h1>
+<p><strong>Lost in the middle.</strong> Liu et al. [1] introduced the
+U-curve and the key-value retrieval task we adapt. Wu et al. [3] show
+that the causal mask alone pushes attention toward early positions as
+layers stack, while relative position encodings favour nearby tokens.
+Their analysis predicts primacy even in a model with learned absolute
+positions such as GPT-2.</p>
+<p><strong>Fixes.</strong> Hsieh et al. [2] model the attention a
+document receives as relevance plus a positional bias, estimate the bias
+with a dummy document, and remove it; they report RAG gains of up to 10
+points. Peysakhovich and Lerer [5] reorder documents by the attention
+they receive, at the cost of extra forward passes. An et al. [4] fix the
+problem in training, fine-tuning on synthetic contexts where the answer
+can be anywhere (IN2 training); FILM-7B largely removes the U-curve on
+their probes.</p>
+<p><strong>Mechanisms.</strong> Small models do key-value lookup with
+induction-style copy heads [6]. The first token absorbs a large share of
+attention as an “attention sink” [7]; our calibration leaves it
+untouched.</p>
+<p><strong>Our contribution</strong> is a pre-registered, exactly
+controlled test of both inference-time fixes on small base models, where
+the gold position is known, every prompt of a length has the same token
+count, and the whole pipeline runs on a laptop CPU in plain numpy.</p>
+<h1 id="method">4. Method</h1>
+<h2 id="task">4.1 Task</h2>
+<p>Key-value retrieval in the style of Liu et al. A short header, then K
+lines <code>word: NNN</code>, then
+<code>The code for word is listed above.</code> and <code>word:</code>.
+The model must produce <code>NNN</code>. Keys are common English words
+(wordfreq rank 300–5,000, 4–8 letters) that GPT-2 encodes as one token
+with and without a leading space (1,572 words). Values are the 405
+three-digit numbers that GPT-2 encodes as one token. Keys and values are
+distinct within a prompt. K ∈ {50, 150} gives prompts of about 230 and
+630 tokens, inside GPT-2’s 1,024-token window.</p>
+<p>To isolate position, each base example’s K pairs keep their relative
+order and only the gold pair moves, to 7 slots evenly spaced from the
+first line to the last (fractions 0, 1/6, …, 1). With 40 base examples
+(test seed 2026), each model, K and condition has 280 prompts, and all
+prompts of one K have the same number of tokens.</p>
+<h2 id="models-and-conditions">4.2 Models and conditions</h2>
+<p>GPT-2 small (124M), medium (355M) and large (774M), the original
+OpenAI checkpoints, in float32 numpy.</p>
+<ol type="1">
+<li><strong>base</strong>: the layout above.</li>
+<li><strong>query_first</strong>: the header also says
+<code>We will ask for the code of word.</code> before the list.</li>
+<li><strong>calibrated</strong>: base layout. In every layer and head,
+the last token’s attention over the list tokens is divided by the mean
+attention profile b(j) that the last token pays to position j, measured
+on 32 calibration prompts (seed 4242, gold slot random, same layout),
+and renormalised so the list keeps its total attention. Attention to the
+header, the query line and the first token is unchanged. Exponent α = 1.
+The profile is estimated per model and per K.</li>
+</ol>
+<h2 id="metric-and-statistics">4.3 Metric and statistics</h2>
+<p><strong>Candidate accuracy</strong> (primary): the gold value has the
+highest log-probability among the K values in the list. This removes
+failures to produce a number at all, which are common in small base
+models. Chance is 1/K. Confidence intervals are 2,000-resample
+bootstraps over the 40 base examples (seed 11), paired across conditions
+because the conditions share base examples.</p>
+<h1 id="results">5. Results</h1>
+<p>All numbers are candidate accuracy on 280 prompts per cell (40 base
+examples × 7 gold slots). Figure 1 shows every curve and Table 1 every
+cell (<code>paper/tables.md</code>).</p>
+<figure>
+<img src="figures/fig1_accuracy_by_position.png"
+alt="Candidate accuracy by the position of the answer in the list. Shaded: 95% bootstrap CI. Dotted: chance (1/K)." />
+<figcaption aria-hidden="true">Candidate accuracy by the position of the
+answer in the list. Shaded: 95% bootstrap CI. Dotted: chance
+(1/K).</figcaption>
+</figure>
+<h2
+id="h1-the-middle-is-lost-and-the-curve-is-mostly-primacy-supported">5.1
+H1: the middle is lost, and the curve is mostly primacy (supported)</h2>
+<p>At K = 150, the first slot beats the middle three by <strong>78
+points</strong> for GPT-2 small (95% CI [67, 88]), <strong>77</strong>
+for medium ([66, 87]) and <strong>88</strong> for large ([79, 97]). H1
+holds for every model. The shape, though, is not the U of Liu et al. The
+first line is answered correctly in <strong>every</strong> prompt, for
+every model and both lengths. The last line is barely better than the
+middle: at K = 150 it scores 20%, 42% and 15% against middle means of
+22%, 23% and 12%. Only at K = 50, and only for the two larger models, is
+there a visible rise at the end (60% and 68%).</p>
+<p>Two more points stand out. Accuracy falls sharply with list length
+(small: 57% → 33% from K = 50 to 150; large: 59% → 26%), and <strong>the
+largest model is not the best at K = 150</strong> (small 33%, medium
+38%, large 26%). On this task, scale did not buy robustness to
+position.</p>
+<h2
+id="h2-announcing-the-query-first-does-not-reliably-help-not-supported">5.2
+H2: announcing the query first does not reliably help (not
+supported)</h2>
+<p>H2 needed the edge-minus-middle gap to shrink for every model. It
+shrank for GPT-2 medium only: −22 points ([−30, −14]), with middle
+accuracy <strong>+22 points</strong> ([+14, +30]) and overall accuracy
++12 ([+6, +18]). For GPT-2 small the gap <strong>grew</strong> by 11
+points ([+3, +20]) and middle accuracy fell by 11; for large the change
+was +3 ([−5, +11]). At K = 50 the query-first curves tilt towards the
+start for every model: they gain on the early slots and lose on the late
+ones (large, last slot: 68% → 8%), and overall accuracy falls for all
+three (−2, −6 and −14 points). Announcing the query moves attention
+towards the start of the list; it does not flatten the curve.</p>
+<h2 id="h3-calibration-collapses-accuracy-not-supported">5.3 H3:
+calibration collapses accuracy (not supported)</h2>
+<p>Calibration drove every model to near chance: K = 150 overall
+accuracy fell by <strong>29 points</strong> on average (to 3% from 32%),
+and middle accuracy by 16. H3 required +5 points in the middle and no
+more than −2 overall. The edge-minus-middle gap did shrink, by 74 to 83
+points, but only because every slot fell to the floor; we do not count
+that as a flatter curve.</p>
+<figure>
+<img src="figures/fig3_attention_profile.png"
+alt="The positional profile b(j) that the calibration divides by: mean attention of the last token at K = 150, averaged over layers and heads (log scale)." />
+<figcaption aria-hidden="true">The positional profile b(j) that the
+calibration divides by: mean attention of the last token at K = 150,
+averaged over layers and heads (log scale).</figcaption>
+</figure>
+<p>The reason is visible in Figure 3. The answer token’s attention
+<em>is</em> U-shaped, as Hsieh et al. found for larger models. Averaged
+over layers and heads, the first token (the attention sink) takes 25–35%
+of it and the 12 tokens after the list take 33–35%, while the 600 list
+tokens share 29–39%, about 4 × 10⁻⁴ each. In single heads the profile is
+far more extreme: the median list entry is 10⁻⁵–10⁻⁴, and 22–38% of
+entries are below 10⁻⁶. Dividing by such a profile multiplies the
+attention on the least-attended list tokens by orders of magnitude, so
+the model attends to whatever the calibration prompts happened to
+ignore. On a 6-example diagnostic with GPT-2 small, α = 0.25 left
+accuracy unchanged, α = 0.5 cut it from 50% to 17% and α = 1 to 0%. The
+pre-registered α = 1 is the wrong strength for a token-level profile
+with near-zero entries.</p>
+<h2 id="exploratory-a-gentler-calibration">5.4 Exploratory: a gentler
+calibration</h2>
+<p><em>Not pre-registered.</em> We smoothed the profile along the list
+(12-token moving average), floored it at the larger of its per-head
+median and half its mean (leaving heads that ignore the list alone),
+chose α ∈ {0, 0.1, 0.25, 0.5, 1} on a separate tuning set (8 base
+examples × 7 slots, seed 777), and scored the chosen α once on the test
+prompts.</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>GPT-2 small</th>
+<th style="text-align: right;">α chosen</th>
+<th style="text-align: right;">test accuracy (base → calibrated)</th>
+<th style="text-align: right;">middle three, change [95% CI]</th>
+<th style="text-align: right;">all slots, change [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>K = 50</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">56.8% → 58.6%</td>
+<td style="text-align: right;">+1.7 [0.0, +4.2]</td>
+<td style="text-align: right;"><strong>+1.8 [+0.4, +3.9]</strong></td>
+</tr>
+<tr class="even">
+<td>K = 150</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">32.5% → 37.1%</td>
+<td style="text-align: right;">+3.3 [−1.7, +8.3]</td>
+<td style="text-align: right;"><strong>+4.6 [+1.4, +8.2]</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The repaired calibration no longer collapses: the tuning set picked a
+gentle strength (α = 0.1 at K = 50, 0.5 at K = 150; α = 1 scored 25% and
+11% on it), and on the test prompts accuracy rose by 1.8 and 4.6 points
+overall, with CIs above zero. The gain in the middle three slots was
+smaller and its CIs include zero; at K = 150 most of it came from the
+first two slots after the start (1/6: 30% → 45%, 1/3: 30% → 40%). This
+is a modest, exploratory improvement on one model, tuned on 56 prompts;
+it is far from the 5-point middle gain H3 asked for, and we ran it on
+GPT-2 small only, for time.</p>
+<h2 id="exploratory-is-the-perfect-first-slot-a-copying-habit">5.5
+Exploratory: is the perfect first slot a copying habit?</h2>
+<p><em>Not pre-registered.</em> A model that answered with the first
+value in the list regardless of the key would also score 100% on the
+first slot. We recorded which line each wrong answer came from on the
+base prompts.</p>
+<p>On GPT-2 small, when the gold pair was <em>not</em> on the first
+line, <strong>26% of wrong answers</strong> were the first line’s value,
+at both lengths (K = 50: 25.6%; K = 150: 26.5%). If errors were spread
+evenly over the other lines, that share would be 2.0% and 0.7%. Wrong
+answers also lean early in general: the median wrong pick sits 15 lines
+(K = 50) and 45 lines (K = 150) <em>before</em> the gold line. So part
+of the perfect first slot is a default: when the model does not find the
+key, it often answers with the first value it saw. The first slot’s 100%
+therefore overstates how well the model <em>retrieves</em> from the
+start; the drop in the middle, however, is real either way. (We ran this
+on GPT-2 small only, for time.)</p>
+<h1 id="discussion">6. Discussion</h1>
+<p><strong>Lost in the middle is real in small base models, but it is
+mostly “found at the start”.</strong> GPT-2 never misses the first line
+and recovers little at the end. Wu et al.’s analysis [3] predicts
+exactly this: the causal mask lets early tokens accumulate influence
+across layers, and GPT-2’s learned absolute positions add no recency
+bias of their own. The U-curve that Liu et al. report for
+instruction-tuned models may need their instruction tuning or relative
+position encodings for its right-hand side.</p>
+<p><strong>The query-first fix depends on the model.</strong> It helped
+the one model whose base curve was flattest in the middle, and hurt the
+others. Liu et al. found it “nearly solves” key-value retrieval for
+larger decoder-only models; for small base models it shifts the bias
+rather than removing it. Anyone adopting it should measure it on their
+own model.</p>
+<p><strong>Position calibration needs a gentle hand.</strong> Hsieh et
+al. calibrate document-level attention, averaged over many tokens. At
+token level the profile has near-zero entries, and dividing by it is
+unstable. The fix needs smoothing, a floor and a tuned strength; with
+them (§5.4) it stops doing harm and gains a few points, mostly near the
+start of the list rather than in its middle.</p>
+<h1 id="limitations">7. Limitations</h1>
+<ul>
+<li>Three base models of at most 774M parameters and at most 630 tokens.
+The results say nothing directly about instruction-tuned or long-context
+models.</li>
+<li>One synthetic task with word keys and number values. Real retrieval
+(documents, paraphrased evidence) may behave differently.</li>
+<li>40 base examples per cell: CIs are about ±10 points per slot. The
+pre-registered hypotheses are well beyond that, but small differences
+between slots are not.</li>
+<li>Calibration used one profile per model and length, measured on 32
+prompts. Profiles per head and per query, or document-level calibration,
+may behave better.</li>
+<li>§5.4 and §5.5 are exploratory and were designed after seeing the
+confirmatory results.</li>
+</ul>
+<h1 id="conclusion">8. Conclusion</h1>
+<p>In GPT-2 key-value retrieval, the middle of a list is lost (H1 holds
+for all three sizes), but the curve is mostly primacy and the largest
+model is the least accurate on long lists. Announcing the query first
+helped one model of three and hurt the others (H2 fails). Dividing
+attention by its positional profile with α = 1 drove every model to near
+chance (H3 fails), because the profile is near zero across the list. In
+exploratory follow-ups on GPT-2 small, a smoothed, floored calibration
+with a tuned strength avoided the collapse and gained 1.8–4.6 points
+overall, but little in the middle, and about a quarter of wrong answers
+copied the first line. We release the code, every prompt’s scores, the
+attention profiles and a Colab notebook that reproduces the position
+curve.</p>
+<h1 id="references">References</h1>
+<ol type="1">
+<li>N. F. Liu, K. Lin, J. Hewitt, A. Paranjape, M. Bevilacqua, F.
+Petroni, P. Liang. <em>Lost in the Middle: How Language Models Use Long
+Contexts.</em> TACL 12 (2024), 157–173. arXiv:2307.03172.</li>
+<li>C.-Y. Hsieh, Y.-S. Chuang, C.-L. Li, Z. Wang, L. T. Le, A. Kumar, J.
+Glass, A. Ratner, C.-Y. Lee, R. Krishna, T. Pfister. <em>Found in the
+Middle: Calibrating Positional Attention Bias Improves Long Context
+Utilization.</em> Findings of ACL 2024. arXiv:2406.16008.</li>
+<li>X. Wu, Y. Wang, S. Jegelka, A. Jadbabaie. <em>On the Emergence of
+Position Bias in Transformers.</em> ICML 2025. arXiv:2502.01951.</li>
+<li>S. An, Z. Ma, Z. Lin, N. Zheng, J.-G. Lou, W. Chen. <em>Make Your
+LLM Fully Utilize the Context.</em> NeurIPS 2024. arXiv:2404.16811.</li>
+<li>A. Peysakhovich, A. Lerer. <em>Attention Sorting Combats Recency
+Bias in Long Context Language Models.</em> arXiv:2310.01427, 2023.</li>
+<li>C. Olsson et al. <em>In-context Learning and Induction Heads.</em>
+Transformer Circuits Thread, 2022.</li>
+<li>G. Xiao, Y. Tian, B. Chen, S. Han, M. Lewis. <em>Efficient Streaming
+Language Models with Attention Sinks.</em> ICLR 2024.
+arXiv:2309.17453.</li>
+</ol>
+</body>
+</html>
