@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  :root { --ink:#0B1222; --cyan:#22D3EE; --pink:#F472B6; --muted:#94A3B8; --card:#141C2F; --edge:#263352; --slate:#64748B; --gold:#FBBF24; }
+  html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--ink); }
+  body { font-family: Inter, sans-serif; color:#fff; }
+  .layer { position:absolute; inset:0; display:none; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .center { position:absolute; left:0; right:0; text-align:center; }
+  .cy { color:var(--cyan); } .pk { color:var(--pink); }
+  .glow { position:absolute; width:1500px; height:1500px; left:210px; top:-260px; border-radius:50%;
+          background:radial-gradient(circle, rgba(34,211,238,0.10), rgba(11,18,34,0) 60%); }
+  .kicker { position:absolute; left:120px; top:70px; font-size:26px; letter-spacing:6px; font-weight:700; color:var(--pink); }
+  .kicker span { color:var(--muted); font-weight:500; }
+  .h1 { font-size:72px; font-weight:800; letter-spacing:-2px; }
+  .cap { font-size:32px; color:var(--muted); }
+  .sub { position:absolute; left:160px; right:160px; bottom:52px; text-align:center; font-size:34px; line-height:46px;
+         color:#E8EBF5; font-weight:500; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+  .card { position:absolute; border-radius:24px; background:var(--card); border:2px solid var(--edge); box-sizing:border-box; }
+  .tile { position:absolute; border-radius:28px; background:var(--card); border:2px solid var(--edge); box-sizing:border-box; padding:40px; }
+  .line { position:absolute; left:0; height:46px; width:420px; border-radius:10px; background:#1B253B; font-size:28px; line-height:46px; padding-left:20px; box-sizing:border-box; }
+  .pill { display:inline-block; padding:10px 26px; border-radius:30px; border:2px solid var(--cyan); color:var(--cyan); font-size:28px; font-weight:700; letter-spacing:1px; }
+  .chip { display:inline-block; margin:0 10px; padding:14px 30px; border-radius:16px; background:var(--card); border:2px solid var(--edge); font-size:34px; font-weight:700; }
+  .bar { position:absolute; border-radius:10px; }
+</style></head>
+<body>
+<div class="glow"></div>
+
+<!-- ============ 1. PROBLEM ============ -->
+<div class="layer" id="problem">
+  <div class="kicker">01 &nbsp;THE PROBLEM</div>
+  <div id="p_a">
+    <div id="lst" class="mono" style="position:absolute;left:260px;top:190px;width:460px;height:640px"></div>
+    <div class="cap" id="p_q" style="position:absolute;left:260px;top:800px;font-size:28px"></div>
+    <div id="ucurve" style="position:absolute;left:900px;top:220px;width:820px;height:520px"></div>
+  </div>
+  <div id="p_b">
+    <div class="center h1" id="p_t0" style="top:260px;font-size:76px">Lost in the <span class="pk">middle</span>.</div>
+    <div class="center" style="top:430px">
+      <span class="chip" id="p_c1">retrieval (RAG)</span><span class="chip" id="p_c2">long documents</span><span class="chip" id="p_c3">agents reading their history</span></div>
+  </div>
+</div>
+
+<!-- ============ 2. CONTEXT ============ -->
+<div class="layer" id="context">
+  <div class="kicker">02 &nbsp;THE CONTEXT</div>
+  <div class="tile" id="c_t1" style="left:150px;top:200px;width:770px;height:560px">
+    <div style="font-size:40px;font-weight:800" class="cy">Fix 1 · ask first</div>
+    <div class="cap" style="font-size:24px;margin-top:8px">query-aware contextualization (Liu et al., TACL 2024)</div>
+    <div class="mono" style="margin-top:40px;font-size:26px;line-height:44px">
+      <div id="c_q1" style="color:var(--cyan)">We will ask for the code of <b>garden</b>.</div>
+      <div style="color:#64748B">anchor: 512<br>garden: 307<br>silver: 845<br>…</div>
+      <div style="color:#cbd5e1">garden:</div></div></div>
+  <div class="tile" id="c_t2" style="left:1000px;top:200px;width:770px;height:560px">
+    <div style="font-size:40px;font-weight:800" class="pk">Fix 2 · calibrate attention</div>
+    <div class="cap" style="font-size:24px;margin-top:8px">found in the middle (Hsieh et al., Findings of ACL 2024)</div>
+    <div id="calv" style="position:absolute;left:40px;top:200px;width:690px;height:300px"></div></div>
+</div>
+
+<!-- ============ 3. SOLUTION ============ -->
+<div class="layer" id="solution">
+  <div class="kicker">03 &nbsp;THE TEST <span>· MIDPOINT</span></div>
+  <div id="s_a">
+    <div class="center" id="s_r1" style="top:260px"><span class="chip">GPT-2 small</span><span class="chip">medium</span><span class="chip">large</span></div>
+    <div class="center" id="s_r2" style="top:400px"><span class="chip">K = 50 lines</span><span class="chip">K = 150 lines</span></div>
+    <div id="s_pos" style="position:absolute;left:560px;top:560px;width:800px;height:120px"></div>
+    <div class="center cap" id="s_r3" style="top:700px;font-size:28px">the answer moved through 7 positions · 280 prompts per cell</div>
+  </div>
+  <div id="s_b">
+    <div id="logo" style="position:absolute;left:50%;top:290px;transform:translateX(-50%)"></div>
+    <div class="center" id="s_pre" style="top:600px"><span class="pill">HYPOTHESES WRITTEN DOWN BEFORE THE FIRST RUN</span></div>
+  </div>
+</div>
+
+<!-- ============ 4. RESULTS ============ -->
+<div class="layer" id="results">
+  <div class="kicker">04 &nbsp;THE RESULTS</div>
+  <div id="r_a">
+    <div class="center cap" style="top:150px;font-size:28px">accuracy by the position of the answer · K = 150 lines · base prompts</div>
+    <div id="pc" style="position:absolute;left:330px;top:230px;width:1000px;height:560px"></div>
+  </div>
+  <div id="r_b">
+    <div class="center cap" style="top:150px;font-size:28px">asking first · change in middle-slot accuracy vs base · K = 150</div>
+    <div id="qb"></div>
+  </div>
+  <div id="r_c">
+    <div class="center cap" style="top:150px;font-size:28px">attention of the answer token by position · GPT-2 large · K = 150 (log scale)</div>
+    <div id="pf" style="position:absolute;left:330px;top:230px;width:1100px;height:420px"></div>
+    <div class="center" id="rc_t" style="top:760px;font-size:40px;font-weight:700">calibrated accuracy: <span class="pk">0.4–6%</span> for every model and list · chance 0.7–2%</div>
+  </div>
+  <div id="r_d">
+    <div class="center" style="top:160px;font-size:40px;font-weight:700;letter-spacing:2px;color:var(--gold)">EXPLORATORY · NOT PRE-REGISTERED</div>
+    <div class="tile" id="r_d1" style="left:200px;top:280px;width:720px;height:440px">
+      <div class="cap" style="font-size:26px">wrong answers that copy the <b>first</b> line</div>
+      <div class="h1 pk" style="font-size:120px;margin-top:24px" id="fi_v">26%</div>
+      <div class="cap" style="font-size:26px" id="fi_c">vs 1–2% if errors were spread evenly · GPT-2 small</div></div>
+    <div class="tile" id="r_d2" style="left:1000px;top:280px;width:720px;height:440px">
+      <div class="cap" style="font-size:26px">a gentler, tuned calibration</div>
+      <div class="h1 cy" style="font-size:120px;margin-top:24px" id="gc_v">+4.6</div>
+      <div class="cap" style="font-size:26px" id="gc_c">points overall · GPT-2 small, K = 150 (+1.8 at K = 50)</div></div>
+  </div>
+</div>
+
+<!-- ============ 5. OUTRO ============ -->
+<div class="layer" id="outro">
+  <div id="o_a">
+    <div class="center h1" id="o_b1" style="top:320px;font-size:64px">Measure position bias on <span class="cy">your own model</span></div>
+    <div class="center h1" id="o_b2" style="top:420px;font-size:64px">before you trust a fix.</div>
+    <div class="center" id="o_b3" style="top:580px;font-size:42px;font-weight:600;color:#cfd3e2">In small models, the middle is lost because <span class="pk">the start wins</span>.</div>
+  </div>
+  <div id="o_b">
+    <div id="logo2" style="position:absolute;left:50%;top:250px;transform:translateX(-50%)"></div>
+    <div class="center" id="o_pc" style="top:560px;font-size:38px;color:var(--muted)">Paper · code · Colab. Open source.</div>
+    <div class="center mono" id="o_url" style="top:650px;font-size:36px;color:var(--cyan)">github.com/TheVaibhavKapoor/midpoint-lost-in-the-middle</div>
+  </div>
+</div>
+
+<div class="sub" id="sub"></div>
+
+<script>
+const TL = /*TIMELINE*/null;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3);};
+const fi=(t,a,d=0.45)=>ease((t-a)/d);
+const $=id=>document.getElementById(id);
+function set(el,o,dy=0){if(el.dataset.base===undefined)el.dataset.base=el.style.transform||"";el.style.opacity=o;el.style.transform=`${el.dataset.base} translateY(${dy}px)`;}
+function rise(el,t,a,d=0.45){const e=fi(t,a,d);set(el,e,26*(1-e));return e;}
+function group(el,t,a,b){const on=t>=a&&t<b;el.style.display=on?"block":"none";if(on)el.style.opacity=Math.min(fi(t,a,0.3),clamp((b-t)/0.3));return on;}
+
+// ---------- real data: results/results.json (K = 150) and results/raw/gpt2-large_K150_profile.npy ----------
+const CUR={"gpt2": {"base": [100.0, 30.0, 30.0, 17.5, 17.5, 12.5, 20.0], "query_first": [100.0, 25.0, 15.0, 10.0, 7.5, 10.0, 17.5], "calibrated": [5.0, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5]}, "gpt2-medium": {"base": [100.0, 22.5, 20.0, 22.5, 27.5, 27.5, 42.5], "query_first": [100.0, 60.0, 55.0, 40.0, 40.0, 27.5, 22.5], "calibrated": [5.0, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5]}, "gpt2-large": {"base": [100.0, 20.0, 15.0, 12.5, 7.5, 10.0, 15.0], "query_first": [100.0, 30.0, 10.0, 7.5, 7.5, 5.0, 0.0], "calibrated": [7.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5]}};
+const PROF=[0.248, 0.00154, 0.000735, 0.000731, 0.00268, 0.00537, 0.00311, 0.00235, 0.00143, 0.00125, 0.00103, 0.000975, 0.000918, 0.000819, 0.000799, 0.000831, 0.000859, 0.000936, 0.000995, 0.000904, 0.000908, 0.000787, 0.000729, 0.000751, 0.000661, 0.000628, 0.000638, 0.000691, 0.000575, 0.000542, 0.000493, 0.000517, 0.000497, 0.000478, 0.000476, 0.000464, 0.000442, 0.000444, 0.000411, 0.000431, 0.000425, 0.000401, 0.000451, 0.000367, 0.000373, 0.000367, 0.000361, 0.000338, 0.000362, 0.000341, 0.000364, 0.000327, 0.000306, 0.000392, 0.000316, 0.000311, 0.000315, 0.000302, 0.000288, 0.000287, 0.000329, 0.000301, 0.00028, 0.000289, 0.000296, 0.000326, 0.000318, 0.00032, 0.000347, 0.000297, 0.000322, 0.000309, 0.000276, 0.000272, 0.000299, 0.000295, 0.000289, 0.000282, 0.000275, 0.00029, 0.000289, 0.000289, 0.000277, 0.000282, 0.000289, 0.000299, 0.000306, 0.000288, 0.000326, 0.000331, 0.000304, 0.000316, 0.000298, 0.00035, 0.000313, 0.000317, 0.000319, 0.00031, 0.000311, 0.000335, 0.00083, 0.000821, 0.000365, 0.000359, 0.000357, 0.000338, 0.000328, 0.000331, 0.000388, 0.000372, 0.000361, 0.000352, 0.000352, 0.00037, 0.000354, 0.000348, 0.000365, 0.000369, 0.000384, 0.00037, 0.000388, 0.000402, 0.000403, 0.000375, 0.000381, 0.0004, 0.000395, 0.000419, 0.000468, 0.000412, 0.000447, 0.000478, 0.000517, 0.000513, 0.000506, 0.000512, 0.000504, 0.0005, 0.000495, 0.000509, 0.000527, 0.000577, 0.000597, 0.000552, 0.000585, 0.00059, 0.000622, 0.000624, 0.000651, 0.000657, 0.000653, 0.000681, 0.000716, 0.000743, 0.000806, 0.000808, 0.0009, 0.000883, 0.000931, 0.00097, 0.00106, 0.00104, 0.0011, 0.00114, 0.00122, 0.00126, 0.0014, 0.00148, 0.00154, 0.00163, 0.00188, 0.00206, 0.00233, 0.00267, 0.00303, 0.00363, 0.0127, 0.022, 0.0376, 0.0594];
+const QMID=[["GPT-2 small",-10.8],["GPT-2 medium",21.7],["GPT-2 large",-3.3]];
+const MC={"gpt2":"#94A3B8","gpt2-medium":"#22D3EE","gpt2-large":"#F472B6"};
+const ML={"gpt2":"small","gpt2-medium":"medium","gpt2-large":"large"};
+const LOGO=(w)=>`<svg width="${w}" height="${w*160/640}" viewBox="0 0 640 160"><g transform="translate(34,34)">
+ <path d="M4 10 C 30 82, 118 82, 144 10" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/>
+ <path d="M4 18 H144" stroke="#22D3EE" stroke-width="5" stroke-linecap="round"/><g fill="#334155">
+ <rect x="0" y="86" width="14" height="10" rx="3"/><rect x="20" y="86" width="14" height="10" rx="3"/><rect x="40" y="86" width="14" height="10" rx="3"/>
+ <rect x="94" y="86" width="14" height="10" rx="3"/><rect x="114" y="86" width="14" height="10" rx="3"/><rect x="134" y="86" width="14" height="10" rx="3"/></g>
+ <rect x="64" y="82" width="20" height="18" rx="4" fill="#F472B6"/></g>
+ <text x="208" y="104" font-family="Inter" font-size="70" font-weight="800" fill="#fff" letter-spacing="-1">Midpoint</text></svg>`;
+
+// ---------- static DOM ----------
+const KV=[["anchor","512"],["silver","845"],["window","226"],["garden","307"],["ticket","913"],["copper","148"],["finger","671"],["valley","390"],["planet","758"]];
+let ls=""; KV.forEach(([k,v],i)=>{ ls+=`<div class="line" id="ln${i}" style="top:${i*62}px">${k}: ${v}</div>`; }); $("lst").innerHTML=ls;
+// expected U and measured by slot (illustration of the idea)
+const UW=820, UH=460;
+let uc=`<svg width="${UW}" height="${UH+60}" style="overflow:visible"><line x1="0" y1="${UH}" x2="${UW}" y2="${UH}" stroke="#334155" stroke-width="2"/>`;
+uc+=`<path id="upath" d="M20 40 C 220 ${UH-20}, ${UW-220} ${UH-20}, ${UW-20} 60" fill="none" stroke="#F472B6" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+uc+=`<text x="0" y="${UH+44}" fill="#94A3B8" font-size="24" font-family="Inter">first</text><text x="${UW}" y="${UH+44}" fill="#94A3B8" font-size="24" text-anchor="end" font-family="Inter">last</text>`;
+uc+=`<text x="${UW/2}" y="${UH+44}" fill="#94A3B8" font-size="24" text-anchor="middle" font-family="Inter">position of the answer</text>`;
+uc+=`<text id="ulab" x="${UW/2}" y="${UH-60}" fill="#F472B6" font-size="30" font-weight="700" text-anchor="middle" font-family="Inter" opacity="0">recall</text></svg>`;
+$("ucurve").innerHTML=uc;
+// calibration sketch: U bars, then flat
+let cv=""; for(let i=0;i<15;i++){ cv+=`<div class="bar" id="cb${i}" style="left:${i*46}px;width:34px;background:#F472B6"></div>`; } $("calv").innerHTML=cv;
+// positions row
+let sp=""; for(let i=0;i<7;i++) sp+=`<div class="bar" id="sp${i}" style="left:${i*118}px;top:30px;width:90px;height:44px;background:#1B253B;border:2px solid #263352"></div>`; $("s_pos").innerHTML=sp;
+// position curves
+const PW=1000, PH=500, PX=i=>PW*i/6, PY=v=>PH*(1-v/100);
+let pc=`<svg width="${PW+260}" height="${PH+80}" style="overflow:visible"><line x1="0" y1="${PH}" x2="${PW}" y2="${PH}" stroke="#334155" stroke-width="2"/><line x1="0" y1="0" x2="0" y2="${PH}" stroke="#334155" stroke-width="2"/>`;
+[0,50,100].forEach(v=>{pc+=`<text x="-16" y="${PY(v)+8}" fill="#94A3B8" font-size="22" text-anchor="end" font-family="Inter">${v}%</text>`;});
+["first","1/6","1/3","1/2","2/3","5/6","last"].forEach((s,i)=>{pc+=`<text x="${PX(i)}" y="${PH+40}" fill="#94A3B8" font-size="22" text-anchor="middle" font-family="Inter">${s}</text>`;});
+Object.entries(CUR).forEach(([m,c])=>{ const y=c.base;
+  pc+=`<path id="pc_${m}" d="M${y.map((v,i)=>PX(i)+" "+PY(v)).join(" L")}" fill="none" stroke="${MC[m]}" stroke-width="5" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+  pc+=`<text id="pl_${m}" x="${PW+16}" y="${PY(y[6])+8+(m==="gpt2"?-14:m==="gpt2-large"?14:0)}" fill="${MC[m]}" font-size="26" font-weight="700" font-family="Inter" opacity="0">${ML[m]}</text>`; });
+pc+=`<circle id="pc_first" cx="0" cy="${PY(100)}" r="22" fill="none" stroke="#FBBF24" stroke-width="4" opacity="0"/>`;
+pc+=`<text id="pc_ft" x="36" y="${PY(100)+8}" fill="#FBBF24" font-size="26" font-weight="700" font-family="Inter" opacity="0">first line: 100% for every model</text>`;
+$("pc").innerHTML=pc+"</svg>";
+// query-first bars
+let qb=""; QMID.forEach(([n,v],i)=>{ const y=320+i*150;
+  qb+=`<div style="position:absolute;left:60px;top:${y+16}px;width:400px;text-align:right;color:#cfd3e2;font-size:34px">${n}</div>`;
+  qb+=`<div class="bar" id="qb${i}" style="top:${y}px;height:76px;background:${v>0?"#22D3EE":"#F472B6"}"></div>`;
+  qb+=`<div id="qv${i}" style="position:absolute;top:${y+12}px;font-size:42px;font-weight:800">${v>0?"+":"−"}${Math.abs(v).toFixed(0)} pts</div>`; });
+qb+=`<div style="position:absolute;left:960px;top:300px;height:440px;border-left:3px solid #475569"></div>`;
+$("qb").innerHTML=qb;
+// attention profile (log scale)
+const FW=1100, FH=400, LO=Math.log10(1e-5), HI=Math.log10(0.5), FX=i=>FW*i/(PROF.length-1), FY=v=>FH*(1-(Math.log10(v)-LO)/(HI-LO));
+let pf=`<svg width="${FW+60}" height="${FH+60}" style="overflow:visible"><line x1="0" y1="${FH}" x2="${FW}" y2="${FH}" stroke="#334155" stroke-width="2"/>`;
+[1e-4,1e-2].forEach(v=>{pf+=`<text x="-16" y="${FY(v)+8}" fill="#94A3B8" font-size="22" text-anchor="end" font-family="Inter">${v===1e-4?"10⁻⁴":"10⁻²"}</text><line x1="0" y1="${FY(v)}" x2="${FW}" y2="${FY(v)}" stroke="#1E293B" stroke-width="1"/>`;});
+pf+=`<path id="pf_p" d="M${PROF.map((v,i)=>FX(i)+" "+FY(v)).join(" L")}" fill="none" stroke="#22D3EE" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+pf+=`<text id="pf_l1" x="30" y="${FY(PROF[0])+6}" fill="#FBBF24" font-size="24" font-weight="700" font-family="Inter" opacity="0">first token: 25%</text>`;
+pf+=`<text id="pf_l2" x="${FW/2}" y="${FY(1e-5)-16}" fill="#F472B6" font-size="26" font-weight="700" text-anchor="middle" font-family="Inter" opacity="0">the list: ~10⁻⁴ per token → dividing by it explodes</text>`;
+pf+=`<text x="${FW/2}" y="${FH+44}" fill="#94A3B8" font-size="22" text-anchor="middle" font-family="Inter">token position (630 tokens)</text>`;
+$("pf").innerHTML=pf+"</svg>";
+$("logo").innerHTML=LOGO(820); $("logo2").innerHTML=LOGO(820);
+
+window.DURATION = TL.duration;
+window.renderAt=function(t){
+  const S={}; TL.scenes.forEach(s=>S[s.id]=s);
+  for(const s of TL.scenes){ const el=$(s.id); const on=t>=s.start&&t<s.end; el.style.display=on?"block":"none";
+    if(on) el.style.opacity = s.id==="outro" ? fi(t,s.start,0.4) : Math.min(fi(t,s.start,0.35), clamp((s.end-t)/0.35)); }
+  const sub=TL.subs.find(x=>t>=x.t0-0.15&&t<x.t1+0.25); $("sub").textContent=sub?sub.text:"";
+  $("sub").style.opacity=sub?Math.min(fi(t,sub.t0-0.15,0.15),clamp((sub.t1+0.25-t)/0.15)):0;
+
+  // ---- 1. problem
+  let s=S.problem, q=s.cues;
+  if(group($("p_a"),t,s.start,q[1])){
+    KV.forEach((_,i)=>{ rise($("ln"+i),t,q[0]+0.2+i*0.12,0.3); });
+    const gold = t<q[0]+4.2 ? 0 : t<q[0]+5.4 ? 8 : 4;
+    KV.forEach((_,i)=>{ const on=i===gold && t>q[0]+2.4; $("ln"+i).style.background=on?(gold===4?"#7F1D4F":"#164E63"):"#1B253B"; $("ln"+i).style.color=on?"#fff":"#cbd5e1"; });
+    $("p_q").textContent = t>q[0]+2.4 ? `${KV[gold][0]}: ?` : "";
+    $("upath").setAttribute("stroke-dashoffset",1-ease((t-q[0]-3.0)/3.0)); $("ulab").setAttribute("opacity",fi(t,q[0]+5.6,0.4)); }
+  if(group($("p_b"),t,q[1],s.end)){ rise($("p_t0"),t,q[1]+0.1); rise($("p_c1"),t,q[1]+2.2); rise($("p_c2"),t,q[1]+3.0); rise($("p_c3"),t,q[1]+3.8); }
+  // ---- 2. context
+  s=S.context; q=s.cues;
+  rise($("c_t1"),t,q[0]+0.4); rise($("c_q1"),t,q[0]+2.4);
+  rise($("c_t2"),t,q[1]+0.2);
+  const flat=fi(t,q[1]+3.4,1.2);
+  for(let i=0;i<15;i++){ const u=0.15+0.85*Math.pow((i-7)/7,2); const h=(u*(1-flat)+0.45*flat)*260;
+    $("cb"+i).style.height=h+"px"; $("cb"+i).style.top=(280-h)+"px"; $("cb"+i).style.opacity=fi(t,q[1]+1.0+i*0.04,0.3); $("cb"+i).style.background=flat>0.5?"#22D3EE":"#F472B6"; }
+  // ---- 3. solution
+  s=S.solution; q=s.cues;
+  if(group($("s_a"),t,s.start,q[1])){ rise($("s_r1"),t,q[0]+0.8); rise($("s_r2"),t,q[0]+4.6);
+    for(let i=0;i<7;i++){ const on=Math.floor((t-q[0]-7.0)*2.2)%7===i && t>q[0]+7.0; $("sp"+i).style.background=on?"#F472B6":"#1B253B"; $("sp"+i).style.opacity=fi(t,q[0]+6.4+i*0.08,0.3); }
+    rise($("s_r3"),t,q[0]+8.4); }
+  if(group($("s_b"),t,q[1],s.end)){ const l=fi(t,q[1],0.5); $("logo").style.opacity=l; $("logo").style.transform=`translateX(-50%) scale(${0.94+0.06*l})`; rise($("s_pre"),t,q[1]+2.4); }
+  // ---- 4. results
+  s=S.results; q=s.cues;
+  if(group($("r_a"),t,s.start,q[1])){ Object.keys(CUR).forEach((m,i)=>{ $("pc_"+m).setAttribute("stroke-dashoffset",1-ease((t-q[0]-0.6-i*0.5)/2.2)); $("pl_"+m).setAttribute("opacity",fi(t,q[0]+2.6+i*0.5,0.4)); });
+    $("pc_first").setAttribute("opacity",fi(t,q[0]+4.2,0.4)); $("pc_ft").setAttribute("opacity",fi(t,q[0]+4.2,0.4)); }
+  if(group($("r_b"),t,q[1],q[2])){ QMID.forEach(([n,v],i)=>{ const g=ease((t-q[1]-1.0-i*0.5)/0.8); const W=Math.abs(v)*14*g;
+      $("qb"+i).style.width=W+"px"; $("qb"+i).style.left=(v>0?960:960-W)+"px"; $("qv"+i).style.left=(v>0?980+W:960-W-190)+"px"; $("qv"+i).style.opacity=g; }); }
+  if(group($("r_c"),t,q[2],q[3])){ $("pf_p").setAttribute("stroke-dashoffset",1-ease((t-q[2]-0.4)/2.5)); $("pf_l1").setAttribute("opacity",fi(t,q[2]+2.6,0.4));
+    $("pf_l2").setAttribute("opacity",fi(t,q[2]+4.6,0.4)); rise($("rc_t"),t,q[2]+1.2); }
+  if(group($("r_d"),t,q[3],s.end)){ rise($("r_d1"),t,q[3]+0.6); rise($("r_d2"),t,q[3]+4.0); }
+  // ---- 5. outro
+  s=S.outro; q=s.cues;
+  if(group($("o_a"),t,s.start,q[1])){ rise($("o_b1"),t,q[0]+0.1); rise($("o_b2"),t,q[0]+1.4); rise($("o_b3"),t,q[0]+4.0); }
+  if(t>=q[1]){ $("o_b").style.display="block"; const l=fi(t,q[1],0.5); $("logo2").style.opacity=l;
+    $("logo2").style.transform=`translateX(-50%) scale(${0.94+0.06*l})`;
+    rise($("o_pc"),t,q[1]+1.0); rise($("o_url"),t,q[1]+1.6); } else $("o_b").style.display="none";
+};
+renderAt(0);
+</script>
+</body></html>
