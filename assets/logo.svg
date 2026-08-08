@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <rect width="640" height="160" rx="24" fill="#0F172A"/>
+  <g transform="translate(34,34)">
+    <!-- the U-curve of recall by position -->
+    <path d="M4 10 C 30 82, 118 82, 144 10" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/>
+    <!-- calibrated: flat -->
+    <path d="M4 18 H144" stroke="#22D3EE" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#334155">
+      <rect x="0" y="86" width="14" height="10" rx="3"/><rect x="20" y="86" width="14" height="10" rx="3"/>
+      <rect x="40" y="86" width="14" height="10" rx="3"/><rect x="94" y="86" width="14" height="10" rx="3"/>
+      <rect x="114" y="86" width="14" height="10" rx="3"/><rect x="134" y="86" width="14" height="10" rx="3"/>
+    </g>
+    <rect x="64" y="82" width="20" height="18" rx="4" fill="#F472B6"/>
+  </g>
+  <text x="208" y="92" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="800" fill="#FFFFFF" letter-spacing="-1">Midpoint</text>
+  <text x="210" y="122" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" fill="#94A3B8">is the middle of the context really lost, and can we find it?</text>
+</svg>
