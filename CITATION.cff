@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Midpoint: Lost in the Middle in GPT-2 Key-Value Retrieval, and Two Inference-Time Fixes. A Pre-Registered Study"
+authors:
+  - family-names: Kapoor
+    given-names: Vaibhav
+year: 2026
+url: "https://github.com/TheVaibhavKapoor/midpoint-lost-in-the-middle"
+license: MIT

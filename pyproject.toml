@@ -1,0 +1,19 @@
+[project]
+name = "midpoint-lost-in-the-middle"
+version = "0.1.0"
+description = "Measure the lost-in-the-middle U-curve in GPT-2 key-value retrieval and test two inference-time fixes: query-first prompting and positional attention calibration. Plain numpy."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "h5py>=3.10", "tokenizers>=0.19"]
+keywords = ["llm", "long-context", "lost-in-the-middle", "position-bias", "attention", "calibration", "gpt-2", "rag"]
+
+[project.optional-dependencies]
+experiments = ["matplotlib>=3.8"]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["midpoint"]
+
+[tool.setuptools.package-data]
+midpoint = ["words.txt"]
